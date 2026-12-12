@@ -12,7 +12,9 @@ public final class Store {
 
     /** BYOB's Supabase project (from desk-session-manager.lovable.app). */
     public static final String DEFAULT_SUPABASE_URL = "https://kjiyjftxchvzjqcvyefz.supabase.co";
-    public static final int DEFAULT_COUNTDOWN_SECONDS = 300;
+    public static final int DEFAULT_COUNTDOWN_SECONDS = 120;
+    /** One-time "5 minutes left" alert, shown before the countdown starts. */
+    public static final int ALERT_SECONDS = 300;
 
     private final SharedPreferences p;
     private final String builtInUrl;

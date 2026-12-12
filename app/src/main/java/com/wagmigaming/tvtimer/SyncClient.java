@@ -23,7 +23,7 @@ import java.nio.charset.StandardCharsets;
  *       "ends_at_ms": 1765500000000,      // null for an open session
  *       "booked_minutes": 60,             // null for an open session
  *       "customer": "Rahul",              // first name only
- *       "countdown_seconds": 300          // 0 = no countdown on this station
+ *       "countdown_seconds": 120          // 0 = no countdown on this station
  *   }
  * }
  * or { "ok": false, "error": "invalid_code" }.

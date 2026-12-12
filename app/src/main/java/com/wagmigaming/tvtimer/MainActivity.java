@@ -158,7 +158,7 @@ public final class MainActivity extends Activity {
         store.setDemo(true);
         long now = store.now();
         store.saveStation(store.stationName().isEmpty() ? "Test station" : store.stationName(), "PS5");
-        store.saveSession(true, "demo-" + now, now, now + 6 * 60_000L, 6, "Test", 300);
+        store.saveSession(true, "demo-" + now, now, now + 6 * 60_000L, 6, "Test", Store.DEFAULT_COUNTDOWN_SECONDS);
     }
 
     private void demoExtend() {

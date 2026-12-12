@@ -39,6 +39,7 @@ public final class TimerService extends Service {
     private boolean wasActive;
     private String lastId = "";
     private long lastEnds;
+    private long alertedForEnds = -1;   // end time we already showed the 5-minute alert for
 
     public static void start(Context c) {
         Intent i = new Intent(c, TimerService.class);
@@ -138,6 +139,13 @@ public final class TimerService extends Service {
         } else {
             overlay.hideLock();
             int cd = store.countdownSeconds();
+            boolean longEnough = store.startedAt() <= 0 || ends - store.startedAt() >= (Store.ALERT_SECONDS + 60) * 1000L;
+            if (rem <= Store.ALERT_SECONDS * 1000L && rem > cd * 1000L
+                    && alertedForEnds != ends && longEnough) {
+                overlay.showBanner("5 minutes left · " + station,
+                        "Ends at " + clock(ends) + " · see the counter to extend", 10);
+                alertedForEnds = ends;
+            }
             if (cd > 0 && rem <= cd * 1000L) overlay.showCountdown(rem);
             else overlay.hideCountdown();
         }

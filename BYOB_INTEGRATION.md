@@ -34,7 +34,7 @@ polls BYOB to show the session timer, a countdown in the last 5 minutes, and a f
 **3. TV pairing on stations**
 - Add to the stations table: `tv_code` (text, unique, 6 characters from
   ABCDEFGHJKLMNPQRSTUVWXYZ23456789, auto-generated for every existing and new station),
-  `countdown_seconds` (integer, default 300; 0 = no countdown) and `tv_last_seen_at` (timestamptz).
+  `countdown_seconds` (integer, default 120; 0 = no countdown). The TV also shows a one-time "5 minutes left" alert on its own and `tv_last_seen_at` (timestamptz).
 - In Settings → Stations, add columns "TV code" (with a Regenerate button) and "TV" showing
   "Online" if tv_last_seen_at is within the last 30 seconds, otherwise "Offline".
 - Let the owner edit countdown_seconds per station in the station edit dialog
@@ -71,7 +71,7 @@ or, when a session is running:
     "ends_at_ms": 1765500000000,
     "booked_minutes": 60,
     "customer": "Rahul",
-    "countdown_seconds": 300
+    "countdown_seconds": 120
   }
 }
 ```
@@ -86,7 +86,7 @@ session and the customer name are stored):
 ```sql
 alter table public.stations
   add column if not exists tv_code text unique,
-  add column if not exists countdown_seconds integer not null default 300,
+  add column if not exists countdown_seconds integer not null default 120,
   add column if not exists tv_last_seen_at timestamptz;
 
 alter table public.sessions

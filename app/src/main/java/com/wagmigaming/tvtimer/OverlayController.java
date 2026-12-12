@@ -85,26 +85,27 @@ public final class OverlayController {
     public void showCountdown(long remainingMs) {
         if (!canDraw()) return;
         if (countdown == null) {
+            // Small see-through pill so it doesn't get in the way of the game.
             countdown = new LinearLayout(ctx);
-            countdown.setOrientation(LinearLayout.VERTICAL);
-            countdown.setGravity(Gravity.CENTER);
-            countdown.setPadding(dp(22), dp(10), dp(22), dp(12));
-            countdownLabel = text(14, Color.parseColor("#D6D6DE"), true);
+            countdown.setOrientation(LinearLayout.HORIZONTAL);
+            countdown.setGravity(Gravity.CENTER_VERTICAL);
+            countdown.setPadding(dp(14), dp(6), dp(14), dp(6));
+            countdownLabel = text(10, Color.parseColor("#D6D6DE"), true);
             countdownLabel.setText("TIME LEFT");
-            countdownLabel.setLetterSpacing(0.15f);
-            countdownTime = text(56, Color.WHITE, true);
+            countdownLabel.setLetterSpacing(0.12f);
+            countdownTime = text(24, Color.WHITE, true);
             countdownTime.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.BOLD));
             countdown.addView(countdownLabel);
             countdown.addView(countdownTime);
-            add(countdown, Gravity.TOP | Gravity.RIGHT, dp(28), dp(28), false);
+            ((LinearLayout.LayoutParams) countdownTime.getLayoutParams()).leftMargin = dp(10);
+            add(countdown, Gravity.TOP | Gravity.RIGHT, dp(20), dp(20), false);
         }
         long sec = Math.max(0, (remainingMs + 999) / 1000);
-        countdownTime.setText(String.format(Locale.US, "%02d:%02d", sec / 60, sec % 60));
+        countdownTime.setText(String.format(Locale.US, "%d:%02d", sec / 60, sec % 60));
         boolean lastMinute = sec <= 60;
-        countdown.setBackground(round(lastMinute ? Color.parseColor("#F2B00000") : Color.parseColor("#E6000000"),
-                lastMinute ? YELLOW : RED, 16));
-        // Blink gently in the last minute so players notice.
-        countdown.setAlpha(lastMinute && sec % 2 == 0 ? 0.75f : 1f);
+        countdown.setBackground(round(lastMinute ? Color.parseColor("#8CB00000") : Color.parseColor("#59000000"),
+                Color.parseColor(lastMinute ? "#66FFD400" : "#33FFFFFF"), 18, 1));
+        countdown.setAlpha(0.92f);
     }
 
     public void hideCountdown() {
@@ -195,10 +196,14 @@ public final class OverlayController {
     }
 
     private GradientDrawable round(int fill, int stroke, int radiusDp) {
+        return round(fill, stroke, radiusDp, 2);
+    }
+
+    private GradientDrawable round(int fill, int stroke, int radiusDp, int strokeDp) {
         GradientDrawable g = new GradientDrawable();
         g.setColor(fill);
         g.setCornerRadius(dp(radiusDp));
-        g.setStroke(dp(2), stroke);
+        g.setStroke(dp(strokeDp), stroke);
         return g;
     }
 

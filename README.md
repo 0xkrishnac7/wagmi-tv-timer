@@ -5,8 +5,10 @@ Shows BYOB session time on each station's TV, on top of the PS5 picture:
 - **Session start:** banner for 12 s with booked time and end time
   ("Session started, Rahul · PS5-1 — 1 hr booked · ends at 7:45 PM").
 - **Extended:** banner "Time added · now ends at 8:15 PM".
-- **Last 300 seconds:** big MM:SS countdown, top-right corner. It turns red and blinks
-  in the last minute. Set per station in BYOB (countdown_seconds; 0 = off).
+- **5 minutes left:** one-time banner for 10 s ("5 minutes left · ends at 8:15 PM").
+- **Last 2 minutes:** small, see-through M:SS countdown pill in the top-right corner.
+  It gets a red tint in the last minute. Set per station in BYOB (countdown_seconds,
+  default 120; 0 = off).
 - **Time's up:** full-screen black "TIME'S UP – please see the counter" lock until
   staff extend or end the session in BYOB.
 - **Session ended:** "Thanks for playing at WAGMI Gaming!" for 6 s.
