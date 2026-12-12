@@ -12,8 +12,8 @@ table and column names.
 ---
 
 We are adding TV displays to each station. Every station's TV runs an Android TV app that
-polls BYOB to show the session timer, a countdown in the last 5 minutes, and a full-screen
-"Time's up" lock. Please make these changes without changing existing billing logic:
+polls BYOB to show the booked time, a one-time "5 minutes left" alert, a small countdown in the
+last 2 minutes, and a full-screen "Time's up" lock. Please make these changes without changing existing billing logic:
 
 **1. Booked time when starting a session**
 - In the "Start Session" dialog, add a required "Booked time" choice below Players:
@@ -34,7 +34,8 @@ polls BYOB to show the session timer, a countdown in the last 5 minutes, and a f
 **3. TV pairing on stations**
 - Add to the stations table: `tv_code` (text, unique, 6 characters from
   ABCDEFGHJKLMNPQRSTUVWXYZ23456789, auto-generated for every existing and new station),
-  `countdown_seconds` (integer, default 120; 0 = no countdown). The TV also shows a one-time "5 minutes left" alert on its own and `tv_last_seen_at` (timestamptz).
+  `countdown_seconds` (integer, default 120; 0 = no countdown) and `tv_last_seen_at` (timestamptz).
+  The "5 minutes left" alert is built into the TV app and needs nothing from BYOB.
 - In Settings → Stations, add columns "TV code" (with a Regenerate button) and "TV" showing
   "Online" if tv_last_seen_at is within the last 30 seconds, otherwise "Offline".
 - Let the owner edit countdown_seconds per station in the station edit dialog
