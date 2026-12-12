@@ -39,6 +39,7 @@ public final class TimerService extends Service {
     private boolean wasActive;
     private String lastId = "";
     private long lastEnds;
+    private static final long DEMO_LOCK_MS = 20_000;
     private long alertedForEnds = -1;   // end time we already showed the 5-minute alert for
 
     public static void start(Context c) {
@@ -135,6 +136,12 @@ public final class TimerService extends Service {
             overlay.hideLock();
         } else if (rem == 0) {         // booked time is over
             overlay.hideCountdown();
+            if (store.demo() && store.now() - ends > DEMO_LOCK_MS) {
+                // Test session: release the lock by itself so the TV is never stuck.
+                store.saveSession(false, "", 0, 0, 0, "", Store.DEFAULT_COUNTDOWN_SECONDS);
+                store.setDemo(false);
+                return;
+            }
             overlay.showLock(station);
         } else {
             overlay.hideLock();

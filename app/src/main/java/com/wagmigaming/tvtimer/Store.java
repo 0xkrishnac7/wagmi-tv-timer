@@ -39,6 +39,8 @@ public final class Store {
         return v.isEmpty() ? builtInKey : v;
     }
     public synchronized boolean hasBuiltInKey() { return !builtInKey.isEmpty(); }
+    public String builtInKey() { return builtInKey; }
+    public String builtInOrDefaultUrl() { return builtInUrl.isEmpty() ? DEFAULT_SUPABASE_URL : builtInUrl; }
     /** Pairing code shown next to the station in BYOB → Settings → Stations. */
     public synchronized String tvCode() { return p.getString("tv_code", ""); }
 
@@ -49,6 +51,15 @@ public final class Store {
                 .putString("tv_code", code.trim().toUpperCase(java.util.Locale.US))
                 .apply();
     }
+
+    /** Saves a code only after BYOB has confirmed it. */
+    public synchronized void saveConnection(String url, String key, String code) {
+        saveSettings(url, key, code);
+        p.edit().putString("sync_err", "").putLong("sync_ok", System.currentTimeMillis()).apply();
+    }
+
+    /** True once a station code has been entered and confirmed by BYOB. */
+    public synchronized boolean connected() { return !tvCode().isEmpty(); }
 
     public synchronized boolean configured() {
         return !anonKey().isEmpty() && !tvCode().isEmpty();

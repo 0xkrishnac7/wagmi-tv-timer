@@ -36,21 +36,41 @@ public final class SyncClient {
 
     /** Returns null on success, or a short error message. */
     public String syncOnce() {
+        return run(store.tvCode(), store.supabaseUrl(), store.anonKey(), true);
+    }
+
+    /**
+     * Checks a code typed on the connect screen before it is saved.
+     * On success the station and any running session are stored and null is returned;
+     * otherwise a plain-language message for staff. Nothing is saved on failure.
+     */
+    public String verify(String code, String url, String key) {
+        if (key.isEmpty()) return "This app doesn't have the BYOB key yet. Open Advanced settings and paste it.";
+        String err = run(code, url, key, false);
+        if (err == null) return null;
+        if (err.startsWith("invalid_code")) return "That code isn't in BYOB. Check it on the Stations page and try again.";
+        if (err.startsWith("Server 404")) return "BYOB isn't set up for TVs yet. The TV-code update needs to be added to BYOB first.";
+        if (err.startsWith("Server 401") || err.startsWith("Server 403")) return "BYOB rejected this app's key. Check the key in Advanced settings.";
+        if (err.startsWith("Server")) return "BYOB had a problem (" + err + "). Try again in a minute.";
+        return "Can't reach BYOB. Check this TV's Wi-Fi or internet and try again.";
+    }
+
+    private String run(String tvCode, String baseUrl, String key, boolean saveErrors) {
         HttpURLConnection c = null;
         long sentAt = System.currentTimeMillis();
         try {
-            URL url = new URL(store.supabaseUrl() + "/rest/v1/rpc/tv_station_state");
+            URL url = new URL(baseUrl + "/rest/v1/rpc/tv_station_state");
             c = (HttpURLConnection) url.openConnection();
             c.setConnectTimeout(5000);
             c.setReadTimeout(5000);
             c.setRequestMethod("POST");
             c.setDoOutput(true);
             c.setRequestProperty("Content-Type", "application/json");
-            c.setRequestProperty("apikey", store.anonKey());
-            c.setRequestProperty("Authorization", "Bearer " + store.anonKey());
+            c.setRequestProperty("apikey", key);
+            c.setRequestProperty("Authorization", "Bearer " + key);
 
             JSONObject body = new JSONObject();
-            body.put("p_code", store.tvCode());
+            body.put("p_code", tvCode);
             try (OutputStream os = c.getOutputStream()) {
                 os.write(body.toString().getBytes(StandardCharsets.UTF_8));
             }
@@ -58,12 +78,13 @@ public final class SyncClient {
             int code = c.getResponseCode();
             String text = read(code >= 400 ? c.getErrorStream() : c.getInputStream());
             long receivedAt = System.currentTimeMillis();
-            if (code >= 400) return fail("Server " + code + ": " + shorten(text));
+            if (code >= 400) return fail("Server " + code + ": " + shorten(text), saveErrors);
 
             JSONObject res = new JSONObject(text);
             if (!res.optBoolean("ok", false)) {
                 String err = res.optString("error", "unknown");
-                return fail("invalid_code".equals(err) ? "TV code not found in BYOB" : err);
+                if (!saveErrors) return err;
+                return fail("invalid_code".equals(err) ? "TV code not found in BYOB" : err, true);
             }
 
             // Clock offset: server time minus the middle of our request.
@@ -90,14 +111,14 @@ public final class SyncClient {
             store.saveSync(offset, null);
             return null;
         } catch (Exception e) {
-            return fail(e.getClass().getSimpleName() + (e.getMessage() == null ? "" : ": " + e.getMessage()));
+            return fail(e.getClass().getSimpleName() + (e.getMessage() == null ? "" : ": " + e.getMessage()), saveErrors);
         } finally {
             if (c != null) c.disconnect();
         }
     }
 
-    private String fail(String msg) {
-        store.saveSync(0, msg);
+    private String fail(String msg, boolean save) {
+        if (save) store.saveSync(0, msg);
         return msg;
     }
 

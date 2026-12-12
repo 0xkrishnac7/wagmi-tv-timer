@@ -35,16 +35,19 @@ Open `app/src/main/res/values/byob_config.xml` and paste BYOB's **public anon ke
    then Security & restrictions → allow unknown sources for the "Downloader" app.
 2. Install "Downloader" (AFTVnews) from the Play Store, open the APK link (Google Drive
    direct link or any URL) and install. Or with a USB stick and a file manager.
-3. Open **WAGMI TV Timer** from the apps row.
-4. Enter the TV code shown for that station in BYOB → Settings → Stations, press
-   **Save and connect**.
-5. Press **Allow display over other apps** and switch it on for WAGMI TV Timer.
-   If the TV hides that screen, from a laptop on the same Wi-Fi:
-   `adb connect TV_IP` then
+3. Open **WAGMI TV Timer** from the apps row. The first screen is **Connect this TV**.
+4. In BYOB, open Stations, find the station this TV belongs to and type its 6-character
+   TV code. Press **Connect**. The app checks the code with BYOB and only saves it if BYOB
+   knows it; a wrong code shows a plain message.
+5. Next screen: **Open the setting** and switch on "display over other apps" for
+   WAGMI TV Timer, then press Back. If the TV hides that screen, from a laptop on the same
+   Wi-Fi: `adb connect TV_IP` then
    `adb shell appops set com.wagmigaming.tvtimer SYSTEM_ALERT_WINDOW allow`
-6. Press **Start 6-min test**, switch the TV to the PS5 HDMI input, and check that the
-   banner, the countdown (after 1 minute) and the lock (after 6 minutes) appear on top of
-   the PS5 picture. Press **End test** when done.
+6. The status screen shows the station name and "Connected to BYOB". Press **Done**.
+   To move the TV to another station later: open the app → **Change station**.
+7. To test before BYOB is ready: on the connect screen press **Test this TV without BYOB**,
+   switch to the PS5 input and watch: start banner, "5 minutes left" alert after 1 minute,
+   small countdown from 2:00, lock at 0:00. A test lock releases by itself after 20 s.
 
 ### Notes
 - Some TV brands disable battery optimisation or kill background apps. If the timer stops
