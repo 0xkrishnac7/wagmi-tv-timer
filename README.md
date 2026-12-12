@@ -1,0 +1,52 @@
+# WAGMI TV Timer (Android TV / Google TV)
+
+Shows BYOB session time on each station's TV, on top of the PS5 picture:
+
+- **Session start:** banner for 12 s with booked time and end time
+  ("Session started, Rahul · PS5-1 — 1 hr booked · ends at 7:45 PM").
+- **Extended:** banner "Time added · now ends at 8:15 PM".
+- **Last 300 seconds:** big MM:SS countdown, top-right corner. It turns red and blinks
+  in the last minute. Set per station in BYOB (countdown_seconds; 0 = off).
+- **Time's up:** full-screen black "TIME'S UP – please see the counter" lock until
+  staff extend or end the session in BYOB.
+- **Session ended:** "Thanks for playing at WAGMI Gaming!" for 6 s.
+
+The app polls BYOB every 5 seconds and keeps counting from the last known end time
+if the internet drops. It starts by itself when the TV turns on.
+
+## 1. Before building
+
+Open `app/src/main/res/values/byob_config.xml` and paste BYOB's **public anon key**
+(Lovable project → `src/integrations/supabase/client.ts`). Never the service_role key.
+
+## 2. Build the APK (pick one)
+
+- **Android Studio (Windows/Mac):** File → Open → this folder → Build → Build APK(s).
+  APK: `app/build/outputs/apk/release/app-release.apk`.
+- **GitHub:** push this folder to a private repo. The included workflow builds the APK;
+  download it from the Actions run ("wagmi-tv-timer" artifact).
+- **Command line:** with JDK 17, Android SDK 34 and Gradle 8.9: `gradle assembleRelease`.
+
+## 3. Install on each TV
+
+1. TV Settings → Device Preferences → About → click "Build" 7 times (developer mode),
+   then Security & restrictions → allow unknown sources for the "Downloader" app.
+2. Install "Downloader" (AFTVnews) from the Play Store, open the APK link (Google Drive
+   direct link or any URL) and install. Or with a USB stick and a file manager.
+3. Open **WAGMI TV Timer** from the apps row.
+4. Enter the TV code shown for that station in BYOB → Settings → Stations, press
+   **Save and connect**.
+5. Press **Allow display over other apps** and switch it on for WAGMI TV Timer.
+   If the TV hides that screen, from a laptop on the same Wi-Fi:
+   `adb connect TV_IP` then
+   `adb shell appops set com.wagmigaming.tvtimer SYSTEM_ALERT_WINDOW allow`
+6. Press **Start 6-min test**, switch the TV to the PS5 HDMI input, and check that the
+   banner, the countdown (after 1 minute) and the lock (after 6 minutes) appear on top of
+   the PS5 picture. Press **End test** when done.
+
+### Notes
+- Some TV brands disable battery optimisation or kill background apps. If the timer stops
+  after a few hours, set WAGMI TV Timer to "Don't optimise" / "Allow background activity".
+- The lock covers the picture; the PS5 sound keeps playing.
+- Some TVs (a few Sony and Philips models) don't allow apps to draw over HDMI inputs at all.
+  Test one TV before rolling out to all six.

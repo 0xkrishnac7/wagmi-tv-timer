@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  BYOB connection settings, built into every TV's copy of the app.
+  Paste BYOB's PUBLIC anon key below once, before building.
+  Find it in the Lovable project: src/integrations/supabase/client.ts
+  (the long text starting with eyJ... next to SUPABASE_PUBLISHABLE_KEY / anon key).
+  The anon key is meant to be public; never put the service_role key here.
+-->
+<resources>
+    <string name="byob_supabase_url" translatable="false">https://kjiyjftxchvzjqcvyefz.supabase.co</string>
+    <string name="byob_anon_key" translatable="false">PASTE_BYOB_ANON_KEY_HERE</string>
+</resources>

@@ -1,0 +1,32 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.wagmigaming.tvtimer'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.wagmigaming.tvtimer'
+        minSdk 26          // Android 8.0+: every Android TV / Google TV sold in the last few years
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            // Signed with the debug key so the APK installs directly on the TVs.
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// No third-party libraries: the app uses only the Android framework.
+dependencies { }
